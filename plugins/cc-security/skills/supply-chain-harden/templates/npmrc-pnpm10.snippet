@@ -1,0 +1,16 @@
+; ─── pnpm 10.x supply-chain hardening — .npmrc ──────────────────────────────
+; ONLY for pnpm 10.x. On pnpm 11+ the cooldown moved to pnpm-workspace.yaml as
+; `minimumReleaseAge` (see pnpm-workspace.snippet.yaml) — using this file there
+; has no effect. On npm (not pnpm) use the `npmrc` template instead (different
+; key `min-release-age` and unit DAYS).
+;
+; pnpm reads camelCase settings from .npmrc in kebab-case. Cooldown UNIT is
+; MINUTES: 7 days = 10080. Merge into any existing .npmrc; don't clobber auth.
+minimum-release-age=10080
+
+; Pin exact versions (no ^/~) so what you test is what you ship.
+save-exact=true
+
+; Script execution: pnpm 10+ disables dependency build scripts by default.
+; Allowlist real native builders via pnpm-workspace.yaml `onlyBuiltDependencies`
+; (pnpm 10) rather than an ignore-scripts flag.

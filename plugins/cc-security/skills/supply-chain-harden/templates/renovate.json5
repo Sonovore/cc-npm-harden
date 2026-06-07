@@ -1,0 +1,49 @@
+{
+  // ─── Renovate: two-lane dependency policy ──────────────────────────────
+  // Drop in the repo root as renovate.json5 (works on Bitbucket AND GitHub).
+  // Renovate is the right choice over Dependabot here because Dependabot is
+  // GitHub-only and you have repos on Bitbucket too.
+
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+
+  // Bundles the maintainer-recommended hardening: dependency + dev-dependency
+  // pinning, Docker/GitHub-Action digest pinning, weekly lockfile maintenance,
+  // and security:minimumReleaseAgeNpm (a 3-day npm cooldown by default).
+  extends: ["config:best-practices"],
+
+  // ── SLOW LANE ──────────────────────────────────────────────────────────
+  // Broaden the cooldown beyond npm to every ecosystem (PyPI, cargo, Docker…)
+  // and lengthen it to 7 days. Renovate marks pending updates with a "pending"
+  // status check until the age is met.
+  // NOTE: this gates the updates Renovate PROPOSES. It does NOT reliably cover
+  // transitive deps pulled in during lockfile generation — Renovate itself
+  // disables release-age on lockFileMaintenance/pin updates and delegates that
+  // to the package manager. That's exactly why the .npmrc `min-release-age`
+  // (and uv exclude-newer) are the real backstop. Renovate's own docs
+  // recommend setting minimum release age in BOTH places.
+  minimumReleaseAge: "7 days",
+
+  // Already the DEFAULT when minimumReleaseAge is set (set here only to be
+  // explicit). "strict" means Renovate won't create a branch until the age
+  // passes. Heads-up: there are open bugs where strict is bypassed if a branch
+  // for that update already exists — another reason the .npmrc layer matters.
+  internalChecksFilter: "strict",
+
+  // ── FAST LANE ────────────────────────────────────────────────────────────
+  // Security fixes bypass the cooldown and are raised immediately.
+  // IMPORTANT platform note:
+  //   • On GitHub, also follow the vulnerabilityAlerts docs to let Renovate
+  //     read GitHub's native alerts (covers transitive deps).
+  //   • On Bitbucket, GitHub-native alerts don't exist, so the OSV feed below
+  //     is your fast lane — it covers DIRECT dependencies only. For a stuck
+  //     transitive CVE, force the PR from the Dependency Dashboard (break-glass).
+  osvVulnerabilityAlerts: true,
+  vulnerabilityAlerts: {
+    enabled: true,
+    labels: ["security"],
+  },
+
+  // One issue that lists everything pending/cooling-down and lets you force a
+  // PR manually when you genuinely need something before its cooldown expires.
+  dependencyDashboard: true,
+}

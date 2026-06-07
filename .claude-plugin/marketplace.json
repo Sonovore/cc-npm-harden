@@ -1,0 +1,19 @@
+{
+  "name": "cc-npm-harden",
+  "owner": {
+    "name": "Sonovore"
+  },
+  "metadata": {
+    "description": "Supply-chain hardening for Claude Code — cross-project maintenance that adds execution hardening and version-aware update cooldowns for npm / pnpm / uv, plus a Renovate two-lane policy.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "cc-security",
+      "source": "./plugins/cc-security",
+      "description": "Security maintenance run ACROSS projects (not loaded into one): supply-chain hardening for npm/pnpm/uv — execution hardening, version-aware update cooldowns, and Renovate two-lane policy.",
+      "version": "0.1.0",
+      "category": "security"
+    }
+  ]
+}

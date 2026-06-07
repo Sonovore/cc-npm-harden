@@ -1,0 +1,41 @@
+; ─── Supply-chain hardening (.npmrc) ────────────────────────────────────
+; Place in the PROJECT ROOT (sibling of package.json) and commit it.
+; Requires npm >= 11.10.0 — older npm silently ignores min-release-age,
+; so the engine-strict line below makes that fail loudly instead.
+;
+; Comments use ";" or "#". Parsed by npm/ini.
+
+; Fail (don't warn) if the running npm/node is too old to honor these keys.
+; Pair with this in package.json:  "engines": { "npm": ">=11.10.0" }
+engine-strict=true
+
+; ── Phase 0: execution hardening ────────────────────────────────────────
+
+; Never auto-run dependency lifecycle scripts (preinstall/install/postinstall).
+; THE single highest-leverage setting against the install-time payload path.
+; Caveat: native modules won't build. After enabling, run your test suite and
+; rebuild the ones that legitimately need it, e.g.:
+;     npm rebuild sharp bcrypt sqlite3 canvas fsevents
+ignore-scripts=true
+
+; Pin exact versions (no ^ or ~) so what you test is what you ship.
+save-exact=true
+
+; ── Phase 1: cooldown (slow lane) ───────────────────────────────────────
+
+; Refuse any version published less than 7 days ago. Most malicious versions
+; are detected and yanked within hours, so this filters the smash-and-grabs.
+; Covers transitive deps too (npm applies --before internally).
+;
+; Unit is DAYS. Do NOT also set `before=` — npm errors if both are present.
+; Known bug (npm/cli#9005): a "~" range on a dependency can trip a spurious
+; error here; if it does, pin that dep exactly (you're using save-exact anyway).
+min-release-age=7
+
+; ── If you migrate this project to pnpm ─────────────────────────────────
+; pnpm uses a DIFFERENT key and MINUTES, not days. On pnpm 10.x put this in
+; .npmrc; on pnpm 11+ it lives in ~/.config/pnpm/config.yaml or
+; pnpm-workspace.yaml as `minimumReleaseAge`. 7 days = 10080.
+;   minimum-release-age=10080
+; pnpm also disables postinstall by default — allowlist trusted builders
+; via its `allowBuilds` / onlyBuiltDependencies setting instead of rebuild.

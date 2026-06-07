@@ -1,0 +1,5 @@
+{
+  "name": "cc-security",
+  "version": "0.1.0",
+  "description": "Security maintenance run ACROSS projects (not loaded into one): supply-chain hardening for npm/pnpm/uv — execution hardening, version-aware update cooldowns, and Renovate two-lane policy."
+}

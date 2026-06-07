@@ -1,0 +1,23 @@
+# ─── pnpm 11+ supply-chain hardening — pnpm-workspace.yaml ───────────────────
+# Merge into the existing pnpm-workspace.yaml at the repo root (do NOT clobber an
+# existing onlyBuiltDependencies / catalog / packages block — add these keys).
+#
+# pnpm differs from npm in THREE ways that bite if you copy the npm config:
+#   1. KEY name is `minimumReleaseAge` (camelCase), not npm's `min-release-age`.
+#   2. UNIT is MINUTES, not days. 7 days = 10080.
+#   3. On pnpm 11+ it lives HERE (pnpm-workspace.yaml), not in .npmrc.
+#      On pnpm 10.x it goes in .npmrc as `minimum-release-age=10080` instead.
+#
+# Refuse to resolve any version published less than 7 days ago (transitive deps
+# included). Most malicious versions are yanked within hours; this filters the
+# smash-and-grabs. Optionally exempt specific packages with minimumReleaseAgeExclude.
+minimumReleaseAge: 10080
+
+# ── Script execution hardening (pnpm's answer to npm's ignore-scripts) ───────
+# pnpm 10+ does NOT run dependency build/lifecycle scripts by default. You do not
+# set ignore-scripts; instead you ALLOWLIST the few packages that legitimately
+# need to build (native modules) here. Anything not listed is silently skipped.
+# Uncomment and list only what your build actually needs:
+# onlyBuiltDependencies:
+#   - esbuild
+#   - "@node-rs/argon2"

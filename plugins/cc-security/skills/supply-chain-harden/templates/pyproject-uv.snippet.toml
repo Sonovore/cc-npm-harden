@@ -1,0 +1,31 @@
+# ─── Supply-chain hardening for Python (uv) ─────────────────────────────────
+# This is a FRAGMENT to merge into your existing pyproject.toml.
+#
+# Python has no npm-style install scripts on wheel installs, so "Phase 0" here
+# is really about determinism, and "Phase 1" is the cooldown.
+#
+# Phase 0 (do this regardless of the block below):
+#   uv lock                 # produces uv.lock with pinned + hashed versions
+#   uv sync --locked        # install exactly the lockfile; fail if it drifted
+# In CI use `uv sync --locked` (or --frozen) so the lockfile can't silently
+# change. Commit uv.lock. If you're on pip-tools instead, the equivalent is
+# `pip-compile --generate-hashes` + `pip install --require-hashes`.
+
+[tool.uv]
+
+# Phase 1 cooldown (optional, recommended).
+# uv's exclude-newer is an ABSOLUTE timestamp cutoff, NOT a rolling N-day
+# window: uv refuses to resolve anything published after this instant,
+# transitive dependencies included. Keep it roughly 7 days behind "today"
+# and bump it on a schedule (e.g. a weekly reminder, or a small script).
+#
+# For a true *rolling* 7-day cooldown on PyPI without manual date-bumping,
+# lean on the Renovate `minimumReleaseAge` config instead — it handles PyPI
+# the same way it handles npm. Use exclude-newer when you want a hard,
+# reproducible "resolve the world as of date X" guarantee.
+exclude-newer = "2026-05-24T00:00:00Z"
+
+# Tip: you can also set this per-invocation without editing the file:
+#   uv lock --exclude-newer 2026-05-24
+# or via environment:
+#   export UV_EXCLUDE_NEWER=2026-05-24T00:00:00Z
